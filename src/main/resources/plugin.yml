@@ -1,0 +1,11 @@
+name: iceboat_hunt
+version: '1.0'
+main: top.sizha.iceboat_hunt.Iceboat_hunt
+api-version: '1.21'
+commands:
+  checkin:
+    description: "检录一个玩家"
+    usage: "/checkin <player>"
+  start:
+    description: "开始比赛"
+    usage: "/start"

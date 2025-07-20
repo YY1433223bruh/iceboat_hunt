@@ -26,8 +26,8 @@ public final class Iceboat_hunt extends JavaPlugin {
     public void onEnable() {
         counting = new start_n_countdow(this);
         getServer().getPluginManager().registerEvents(new hitlistener(this), this);
-        this.getCommand("checkin").setExecutor(new checkin());
-        this.getCommand("start").setExecutor((CommandExecutor) counting);
+        this.getCommand("checkin_icehunt").setExecutor(new checkin_icehunt());
+        this.getCommand("start_icehunt").setExecutor((CommandExecutor) counting);
         getLogger().info("冰船逃杀正确加载!");
         // Plugin startup logic
 
@@ -69,7 +69,7 @@ public final class Iceboat_hunt extends JavaPlugin {
         getLogger().info("正在禁用冰船逃杀");
         // Plugin shutdown logic
     }
-    private class checkin implements CommandExecutor {
+    private class checkin_icehunt implements CommandExecutor {
         @Override
         public boolean onCommand(CommandSender sender, Command command, String label, String[] args){
             if (args.length==0){

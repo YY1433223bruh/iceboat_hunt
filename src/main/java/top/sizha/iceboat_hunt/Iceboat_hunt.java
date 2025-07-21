@@ -18,7 +18,7 @@ public final class Iceboat_hunt extends JavaPlugin {
     private final Map<UUID,Boolean> player_char = new HashMap<>();
     private boolean matching = false;
     private boolean hit = false;
-    private int time = 0;
+    private int timelimit = 0;
     private int round = 1;
     private start_n_countdow counting;
 
@@ -27,7 +27,8 @@ public final class Iceboat_hunt extends JavaPlugin {
         counting = new start_n_countdow(this);
         getServer().getPluginManager().registerEvents(new hitlistener(this), this);
         this.getCommand("checkin_icehunt").setExecutor(new checkin_icehunt());
-        this.getCommand("start_icehunt").setExecutor((CommandExecutor) counting);
+        this.getCommand("start_icehunt").setExecutor(counting);
+        this.getCommand("terminate_icehunt").setExecutor(new terminate_icehunt());
         getLogger().info("冰船逃杀正确加载!");
         // Plugin startup logic
 
@@ -48,11 +49,11 @@ public final class Iceboat_hunt extends JavaPlugin {
     public void setHit(boolean hit){
         this.hit = hit;
     }
-    public int getTime(){
-        return time;
+    public int getTimelimit(){
+        return timelimit;
     }
-    public void setTime(int time){
-        this.time = time;
+    public void setTimelimit(int timelimit){
+        this.timelimit = timelimit;
     }
     public int getRound(){
         return round;
@@ -140,5 +141,33 @@ public final class Iceboat_hunt extends JavaPlugin {
 
         }
 
+    }
+    private class terminate_icehunt implements CommandExecutor {
+        @Override
+        public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+            if (sender.hasPermission("yy.judge")) {
+                if (isMatching()) {
+                    setMatching(false);
+                    for (Player player : Bukkit.getOnlinePlayers()) {
+                        checkedin_players.clear();
+                        player_char.clear();
+                        timelimit = 0;
+                        round=1;
+                        hit=false;
+                        player.sendTitle("§4冰船逃杀比赛已被" + sender.getName() + "终止！", "§4所有检录状态已重置，请裁判重新设置检录状态！", 10, 40, 10);
+                        player.playSound(player, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.0f, 1.0f);
+                        player.setGameMode(org.bukkit.GameMode.SPECTATOR);
+
+                    }
+                    getLogger().info("§4冰船逃杀比赛已被终止！");
+                } else {
+                    sender.sendMessage("§4当前没有进行中的比赛！");
+                }
+            } else {
+                sender.sendMessage("§4你没有权限执行这个指令!");
+                return false;
+            }
+            return true;
+        }
     }
 }

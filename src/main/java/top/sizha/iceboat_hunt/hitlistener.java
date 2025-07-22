@@ -1,11 +1,16 @@
 package top.sizha.iceboat_hunt;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.vehicle.VehicleEntityCollisionEvent;
+import org.bukkit.util.Vector;
+
+import java.util.UUID;
 
 public class hitlistener implements Listener {
     private final Iceboat_hunt plugin;
@@ -16,7 +21,7 @@ public class hitlistener implements Listener {
 
     @EventHandler
     public void boatcollide(VehicleEntityCollisionEvent event) {
-        if (!plugin.isMatching()) {
+        if (!plugin.isMatching() || plugin.isHit()) {
             return;
         }
 
@@ -31,7 +36,19 @@ public class hitlistener implements Listener {
 
                 plugin.getLogger().info(player1.getName() + " hit " + player2.getName());
                 plugin.setHit(true);
-                plugin.setMatching(false);
+            }
+        }
+    }
+    @EventHandler
+    public void onPlayerMove(PlayerMoveEvent event) {
+        if (!plugin.isMatching()) {
+            return;
+        }
+
+        if ((plugin.isMatching() && !plugin.getTimerunning()) && plugin.getCheckedinPlayers().contains(event.getPlayer().getUniqueId())) {
+            event.setCancelled(true);
+            if (event.getPlayer().getVehicle() != null) {
+                event.getPlayer().getVehicle().setVelocity(new Vector(0, 0, 0));
             }
         }
     }

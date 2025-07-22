@@ -1,6 +1,7 @@
 package top.sizha.iceboat_hunt;
 
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.command.BlockCommandSender;
@@ -20,25 +21,35 @@ public final class Iceboat_hunt extends JavaPlugin {
     private boolean hit = false;
     private int timelimit = 0;
     private int round = 1;
+    private boolean timerunning = false;
     private start_n_countdow counting;
 
     @Override
     public void onEnable() {
         counting = new start_n_countdow(this);
         getServer().getPluginManager().registerEvents(new hitlistener(this), this);
-        this.getCommand("checkin_icehunt").setExecutor(new checkin_icehunt());
-        this.getCommand("start_icehunt").setExecutor(counting);
-        this.getCommand("terminate_icehunt").setExecutor(new terminate_icehunt());
+        this.getCommand("icehunt_checkin").setExecutor(new icehunt_checkin());
+        this.getCommand("icehunt_start").setExecutor(counting);
+        this.getCommand("icehunt_terminate").setExecutor(new icehunt_terminate());
+        this.getCommand("icehunt_checkinlist").setExecutor(new icehunt_checkinlist());
         getLogger().info("冰船逃杀正确加载!");
         // Plugin startup logic
 
     }
+    public boolean getTimerunning(){
+        return timerunning;
+    }
+    public void setTimerunning(boolean timerunning){
+        this.timerunning = timerunning;
+    }
+    public void clearcheckin(){
+        checkedin_players.clear();
+    }
     public boolean isMatching(){
         return matching;
     }
-    public boolean setMatching(boolean matching){
+    public void setMatching(boolean matching){
         this.matching = matching;
-        return this.matching;
     }
     public List<UUID> getCheckedinPlayers(){
         return checkedin_players;
@@ -70,7 +81,7 @@ public final class Iceboat_hunt extends JavaPlugin {
         getLogger().info("正在禁用冰船逃杀");
         // Plugin shutdown logic
     }
-    private class checkin_icehunt implements CommandExecutor {
+    private class icehunt_checkin implements CommandExecutor {
         @Override
         public boolean onCommand(CommandSender sender, Command command, String label, String[] args){
             if (args.length==0){
@@ -133,7 +144,9 @@ public final class Iceboat_hunt extends JavaPlugin {
                     player_char.put(checkedin_players.get(0),true);
                     player_char.put(checkedin_players.get(1),false);
                     Bukkit.getPlayer(checkedin_players.get(0)).sendMessage("§c你是追杀者！");
+                    announce(checkedin_players.get(0)+"是第一轮的追杀者");
                     Bukkit.getPlayer(checkedin_players.get(1)).sendMessage("§a你是逃脱者！");
+                    announce(checkedin_players.get(1)+"是第一轮的逃脱者！");
 
                 }
                 return  true;
@@ -142,32 +155,74 @@ public final class Iceboat_hunt extends JavaPlugin {
         }
 
     }
-    private class terminate_icehunt implements CommandExecutor {
+    private class icehunt_checkinlist implements CommandExecutor{/// 检录列表
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args){
+        if(!(sender instanceof Player)) {
+            if (checkedin_players.isEmpty()) {
+                getLogger().info("当前没有选手检录");
+                return false;
+            } else {
+                getLogger().info("当前检录的玩家有:");
+                for (UUID checkeduuid : checkedin_players) {
+                    Player outplayer = Bukkit.getPlayer(checkeduuid);
+                    getLogger().info("-" + outplayer.getName());
+                }
+                return true;
+            }
+        }
+        if (checkedin_players.isEmpty()){
+            for(Player player : Bukkit.getOnlinePlayers()){
+                player.sendMessage(ChatColor.translateAlternateColorCodes('&',"&1&l<冬季两项>»»»&l &4当前没有选手检录"));
+            }
+            return false;
+        }
+        else{
+            announce("&f当前检录的玩家有:");
+            for (UUID checkeduuid : checkedin_players){
+                Player outplayer = Bukkit.getPlayer(checkeduuid);
+                sender.sendMessage("-"+outplayer.getName());
+            }
+            return true;
+        }
+    }
+    }
+    public class icehunt_terminate implements CommandExecutor {
         @Override
         public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
             if (sender.hasPermission("yy.judge")) {
-                if (isMatching()) {
-                    setMatching(false);
-                    for (Player player : Bukkit.getOnlinePlayers()) {
-                        checkedin_players.clear();
-                        player_char.clear();
-                        timelimit = 0;
-                        round=1;
-                        hit=false;
-                        player.sendTitle("§4冰船逃杀比赛已被" + sender.getName() + "终止！", "§4所有检录状态已重置，请裁判重新设置检录状态！", 10, 40, 10);
-                        player.playSound(player, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.0f, 1.0f);
-                        player.setGameMode(org.bukkit.GameMode.SPECTATOR);
-
-                    }
-                    getLogger().info("§4冰船逃杀比赛已被终止！");
-                } else {
-                    sender.sendMessage("§4当前没有进行中的比赛！");
-                }
+                terminateGame(sender);
             } else {
                 sender.sendMessage("§4你没有权限执行这个指令!");
                 return false;
             }
             return true;
+        }
+    }
+    public void terminateGame (CommandSender sender){
+        Collection<? extends Player> players = Bukkit.getOnlinePlayers();
+        if (isMatching() || round==2) {
+            setMatching(false);
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                player.sendTitle("§4冰船逃杀比赛已被" + sender.getName() + "终止！", "§4所有检录状态已重置，请裁判重新设置检录状态！", 10, 40, 10);
+                player.playSound(player, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.0f, 1.0f);
+                player.setGameMode(org.bukkit.GameMode.SPECTATOR);
+
+            }
+            checkedin_players.clear();
+            player_char.clear();
+            timelimit = 0;
+            round=1;
+            hit=false;
+            getLogger().info("§4冰船逃杀比赛已被终止！");
+        } else {
+            sender.sendMessage("§4当前没有进行中的比赛！");
+        }
+
+    }
+    public void announce (String message) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&',"&1&l <冰船逃杀>»»»&l"+message));
         }
     }
 }

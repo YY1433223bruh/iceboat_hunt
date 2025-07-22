@@ -3,15 +3,19 @@ version: '1.0'
 main: top.sizha.iceboat_hunt.Iceboat_hunt
 api-version: '1.21'
 commands:
-  checkin_icehunt:
+  icehunt_checkin:
     permission: "yy.judge"
     description: "检录一个玩家"
-    usage: "/checkin_icehunt <player>"
-  start_icehunt:
+    usage: "/icehunt_checkin <player>"
+  icehunt_start:
     permission: "yy.judge"
     description: "开始比赛"
-    usage: "/start_icehunt"
-  terminate_icehunt:
+    usage: "/icehunt_start"
+  icehunt_terminate:
     permission: "yy.judge"
     description: "强制中止比赛"
-    usage: "/terminate_icehunt"
+    usage: "/icehunt_terminate"
+  icehunt_checkinlist:
+    permission: "yy.judge"
+    description: "检查当前完成检录的选手列表"
+    usage: "/icehunt_checkinlist"

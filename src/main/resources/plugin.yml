@@ -19,3 +19,7 @@ commands:
     permission: "yy.judge"
     description: "检查当前完成检录的选手列表"
     usage: "/icehunt_checkinlist"
+  icehunt_setstuff:
+    permission: "yy.judge"
+    description: "设置大门位置和初始坐标...etc"
+    usage: "/icehunt_settarget <group> <door/spawn>"

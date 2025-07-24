@@ -39,17 +39,4 @@ public class hitlistener implements Listener {
             }
         }
     }
-    @EventHandler
-    public void onPlayerMove(PlayerMoveEvent event) {
-        if (!plugin.isMatching()) {
-            return;
-        }
-
-        if ((plugin.isMatching() && !plugin.getTimerunning()) && plugin.getCheckedinPlayers().contains(event.getPlayer().getUniqueId())) {
-            event.setCancelled(true);
-            if (event.getPlayer().getVehicle() != null) {
-                event.getPlayer().getVehicle().setVelocity(new Vector(0, 0, 0));
-            }
-        }
-    }
 }
